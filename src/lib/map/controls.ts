@@ -10,6 +10,7 @@ import { resolveGeolocateOptions, type ResolvedControl } from './controlConfig';
 import { isMobile } from '../utils/deviceDetection';
 import { ReactControlHost } from './reactControlHost';
 import { InitiallyCollapsedAttributionControl } from './initiallyCollapsedAttributionControl';
+import { TrackingGeolocateControl } from '../components/TrackingGeolocateControl';
 
 export class FullscreenControl implements IControl {
     private container: HTMLDivElement | undefined;
@@ -74,6 +75,9 @@ export function installControls(
             case 'GeolocateControl':
                 // Select tracking mode without activating geolocation.
                 control = new GeolocateControl(resolveGeolocateOptions(config.options, isMobile()));
+                break;
+            case 'TrackingGeolocateControl':
+                control = new TrackingGeolocateControl(config.options);
                 break;
             case 'LayerChooserControl':
                 control = new LayerChooserControl(config.position, onLayerChooserHostChange);

@@ -49,8 +49,8 @@
             "InitiallyCollapsedAttribution": {
                 "options": { "compact": true, "customAttribution": "Mapvibe controls sample" }
             },
-            "Geolocate": {
-                "options": { "trackUserLocation": true, "fitBoundsOptions": { "maxZoom": 13 } }
+            "TrackingGeolocate": {
+                "options": { "trackUserLocation": true, "zoomToUserAccuracy": false }
             }
         },
         "interaction": {

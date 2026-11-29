@@ -15,3 +15,4 @@
 ! [Controls more detailed in JSON](A_tasks/K_Controls_more_detailed_in_JSON.md)
 ! [auto Geolocate](M_tasks/M_auto_Geolocate.md)
 ! [Layer visiblity memory](M_tasks/N_Layer_visiblity_memory.md)
+! [Geolocate Control](A_tasks/J_geolocate_control.md)

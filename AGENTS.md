@@ -78,6 +78,7 @@ When finishing the work, update this AGENTS.md with consideration for future wor
 
 ## Recent Notes
 
+- Validate geolocation gesture behavior against both this checkout's MapLibre version and the external consumer's version; their native tracking handlers differ. Include gestures during recentering and location updates after tracking loses focus.
 - When upgrading dependencies, validate the standalone app's sample page as well as its build; type checking alone does not verify worker startup or custom marker image loading.
 - `InfoPanelData` now supports an optional `imageBackgroundColor` string copied from interactive feature properties, alongside `imageUrl`, `imageSize`, and `imagePadding`.
 - The info panel applies `imageBackgroundColor` to the outer image wrapper div, so GeoJSON feature properties can control the fill behind contained images.

@@ -2,6 +2,10 @@ import './styles/style.scss';
 
 export { MapVibeMap } from './components/MapVibeMap';
 export { InitiallyCollapsedAttributionControl } from './map/initiallyCollapsedAttributionControl';
+export {
+    TrackingGeolocateControl,
+    type TrackingGeolocateControlOptions
+} from './components/TrackingGeolocateControl';
 export type {
     BackgroundLayerConfig,
     StyleImportConfig,

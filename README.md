@@ -59,12 +59,25 @@ Names are case-sensitive. Accept the full name below, the same name without `Con
 | `AttributionControl` | `attribution` | `bottom-left` | `compact`, `customAttribution` (string or array) ([MapLibre](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/AttributionControlOptions/)) |
 | `InitiallyCollapsedAttributionControl` | None | `bottom-left` | `compact` (defaults to `true`), `customAttribution` (string or array) |
 | `GeolocateControl` | `geolocate` | `top-left` | `positionOptions`, `fitBoundsOptions`, `trackUserLocation`, `showUserLocation`, `showAccuracyCircle` ([MapLibre](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/GeolocateControlOptions/)) |
+| `TrackingGeolocateControl` | None | `top-left` | Same options as `GeolocateControl`, plus `zoomToUserAccuracy` (defaults to `false`) |
 
 When `controls` is absent, the existing five controls are enabled with their positions above, zoom buttons without a compass, metric scale, and expanded attribution. Geolocation and the initially collapsed attribution control are disabled. An explicit object enables only its listed entries; `{}` enables none. Options inherit those defaults, then pass to MapLibre after resolving Mapvibe-specific options.
 
 Use `InitiallyCollapsedAttributionControl` (or `InitiallyCollapsedAttribution`) instead of `AttributionControl` to start attribution closed. Compact mode defaults to `true`; attribution remains closed when its text arrives or changes, and the information button still opens and closes it. Mouse clicks leave the information button focused without a blue ring; keyboard focus keeps its focus indicator. Rapid toggle clicks do not select attribution text. Explicit `compact: false` retains MapLibre's expanded behavior. The original `AttributionControl` keeps MapLibre's behavior, which starts expanded even with `compact: true` and collapses on drag. The subclass is also exported for direct use with `map.addControl(new InitiallyCollapsedAttributionControl(options))`.
 
 Geolocation's `trackUserLocation` accepts `true`, `false`, or `"auto"` (the default when omitted). `"auto"` resolves to `true` on detected mobile devices, including iPads, and `false` on desktop. `true` uses MapLibre's tracking toggle; `false` uses its simple location button. Explicit booleans override device detection. The mode is selected when the control is installed and does not change afterward. TypeScript consumers can use the exported `MapVibeGeolocateControlOptions` type.
+
+Use `TrackingGeolocateControl` (or `TrackingGeolocate`) for stable zoom and consistent gesture behavior. Pinching, panning, and other manual camera movements release camera tracking while the location dot keeps updating. Pressing the geolocate button resumes tracking and recenters at the selected zoom. With the default `zoomToUserAccuracy: false`, initial location and subsequent updates preserve the current zoom throughout recentering; `fitBoundsOptions.zoom` and `maxZoom` do not change it. Set `zoomToUserAccuracy: true` to fit the GPS accuracy bounds, using `fitBoundsOptions` (including `maxZoom`, which defaults to 15). It supports the same `trackUserLocation` modes, resolving `"auto"` internally, and is disabled unless configured. The class and its `TrackingGeolocateControlOptions` type are exported for direct use:
+
+```ts
+import { TrackingGeolocateControl } from 'mapvibe';
+
+map.addControl(new TrackingGeolocateControl({
+    trackUserLocation: 'auto',
+    zoomToUserAccuracy: false,
+    positionOptions: { enableHighAccuracy: true }
+}));
+```
 
 Geolocation requires browser support, a secure context (HTTPS or localhost), and permission; an iframe host may also need `allow="geolocation"`. It requests location when its button is used. `"auto"` only selects tracking mode and does not request location or activate tracking on map load.
 

@@ -7,6 +7,7 @@ import type {
 } from 'maplibre-gl';
 import type { RememberLastPositionValue } from './rememberLastPosition';
 import type { RememberLayerVisibilityValue } from './rememberLayerVisibility';
+import type { TrackingGeolocateControlOptions } from '../components/TrackingGeolocateControl';
 
 export type MapVibeGeolocateControlOptions = Omit<GeolocateControlOptions, 'trackUserLocation'> & {
     trackUserLocation?: boolean | 'auto';
@@ -20,6 +21,7 @@ interface ControlOptionsByName {
     AttributionControl: AttributionControlOptions;
     InitiallyCollapsedAttributionControl: AttributionControlOptions;
     GeolocateControl: MapVibeGeolocateControlOptions;
+    TrackingGeolocateControl: TrackingGeolocateControlOptions;
 }
 
 // Register supported controls explicitly; configuration never selects arbitrary constructors.
@@ -64,6 +66,12 @@ export const CONTROL_REGISTRY = {
         aliases: ['InitiallyCollapsedAttribution'],
         position: 'bottom-left',
         options: { compact: true },
+        visible: false
+    },
+    TrackingGeolocateControl: {
+        aliases: ['TrackingGeolocate'],
+        position: 'top-left',
+        options: { trackUserLocation: 'auto', zoomToUserAccuracy: false },
         visible: false
     }
 } as const satisfies {

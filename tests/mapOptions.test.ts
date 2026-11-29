@@ -29,7 +29,8 @@ test('missing controls enable the existing five with their previous defaults', (
             ['FullscreenControl', 'top-left'],
             ['AttributionControl', 'bottom-left'],
             ['GeolocateControl', 'top-left'],
-            ['InitiallyCollapsedAttributionControl', 'bottom-left']
+            ['InitiallyCollapsedAttributionControl', 'bottom-left'],
+            ['TrackingGeolocateControl', 'top-left']
         ]
     );
     assert.deepEqual(options.controls[0].options, { showCompass: false });
@@ -38,6 +39,8 @@ test('missing controls enable the existing five with their previous defaults', (
     assert.deepEqual(options.controls[5].options, { trackUserLocation: 'auto' });
     assert.deepEqual(options.controls[6].options, { compact: true });
     assert.equal(options.controls[6].visible, false);
+    assert.deepEqual(options.controls[7].options, { trackUserLocation: 'auto', zoomToUserAccuracy: false });
+    assert.equal(options.controls[7].visible, false);
     assert.equal(options.rememberLastPosition, false);
 });
 
@@ -88,6 +91,31 @@ test('geolocation defaults to auto for boolean and object control entries', () =
         assert.ok(control.name === 'GeolocateControl');
         assert.equal(control.visible, true);
         assert.equal(control.options.trackUserLocation, 'auto');
+    }
+});
+
+test('tracking geolocation is opt-in and both names preserve accuracy and tracking overrides', () => {
+    for (const name of ['TrackingGeolocateControl', 'TrackingGeolocate']) {
+        assert.deepEqual(resolveMapOptions({ controls: { [name]: true } }).controls, [{
+            name: 'TrackingGeolocateControl',
+            visible: true,
+            position: 'top-left',
+            options: { trackUserLocation: 'auto', zoomToUserAccuracy: false }
+        }]);
+        const config = { controls: { [name]: {
+            visible: false,
+            position: 'bottom-right' as const,
+            options: { trackUserLocation: true, zoomToUserAccuracy: true, fitBoundsOptions: { maxZoom: 12 } }
+        } } };
+        const original = structuredClone(config);
+        const result = resolveMapOptions(config, { controls: { TrackingGeolocate: true } });
+        assert.deepEqual(result.controls, [{
+            name: 'TrackingGeolocateControl',
+            visible: true,
+            position: 'bottom-right',
+            options: original.controls[name].options
+        }]);
+        assert.deepEqual(config, original);
     }
 });
 
