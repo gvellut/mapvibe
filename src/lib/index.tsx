@@ -1,11 +1,11 @@
 import './styles/style.scss';
 
 export { MapVibeMap } from './components/MapVibeMap';
-export { InitiallyCollapsedAttributionControl } from './map/initiallyCollapsedAttributionControl';
+export { InitiallyCollapsedAttributionControl } from './controls/initiallyCollapsedAttributionControl';
 export {
     TrackingGeolocateControl,
     type TrackingGeolocateControlOptions
-} from './components/TrackingGeolocateControl';
+} from './controls/TrackingGeolocateControl';
 export type {
     BackgroundLayerConfig,
     StyleImportConfig,
@@ -27,10 +27,9 @@ export type {
     ControlName,
     ControlsConfig,
     ControlVisibilityOverrides,
-    InteractionConfig,
-    MapVibeGeolocateControlOptions,
-    MapVibeRuntimeOptions
-} from './map/controlConfig';
+    MapVibeGeolocateControlOptions
+} from './controls/controlConfig';
+export type { InteractionConfig, MapVibeRuntimeOptions } from './map/mapConfig';
 export type {
     RememberLastPositionValue,
     RememberLastPositionScope

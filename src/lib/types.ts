@@ -1,7 +1,8 @@
 import type React from 'react';
 import type * as maplibregl from 'maplibre-gl';
 import type { AddProtocolAction } from 'maplibre-gl';
-import type { ControlsConfig, InteractionConfig, MapVibeRuntimeOptions } from './map/controlConfig';
+import type { ControlsConfig } from './controls/controlConfig';
+import type { InteractionConfig, MapVibeRuntimeOptions } from './map/mapConfig';
 import type { RememberLastPositionValue } from './map/rememberLastPosition';
 import type { RememberLayerVisibilityValue } from './map/rememberLayerVisibility';
 

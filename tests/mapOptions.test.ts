@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
     resolveGeolocateOptions,
-    resolveMapOptions,
     type MapVibeGeolocateControlOptions
-} from '../src/lib/map/controlConfig.ts';
+} from '../src/lib/controls/controlConfig.ts';
+import { resolveMapOptions } from '../src/lib/map/mapConfig.ts';
 import { applyInteractions } from '../src/lib/map/interactions.ts';
 import { isMobile } from '../src/lib/utils/deviceDetection.ts';
 

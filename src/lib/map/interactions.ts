@@ -1,5 +1,5 @@
 import type { Map } from 'maplibre-gl';
-import type { InteractionConfig } from './controlConfig';
+import type { InteractionConfig } from './mapConfig';
 
 type InteractionMap = Pick<
     Map,

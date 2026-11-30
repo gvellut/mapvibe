@@ -5,9 +5,7 @@ import type {
     NavigationControlOptions,
     ScaleControlOptions
 } from 'maplibre-gl';
-import type { RememberLastPositionValue } from './rememberLastPosition';
-import type { RememberLayerVisibilityValue } from './rememberLayerVisibility';
-import type { TrackingGeolocateControlOptions } from '../components/TrackingGeolocateControl';
+import type { TrackingGeolocateControlOptions } from './TrackingGeolocateControl';
 
 export type MapVibeGeolocateControlOptions = Omit<GeolocateControlOptions, 'trackUserLocation'> & {
     trackUserLocation?: boolean | 'auto';
@@ -107,21 +105,6 @@ export interface ResolvedCustomControl {
     options: Record<string, unknown>;
 }
 
-export interface InteractionConfig {
-    dragRotate?: boolean;
-    keyboardRotate?: boolean;
-    touchRotation?: boolean;
-    touchPitch?: boolean;
-    mobileCooperativeGestures?: boolean;
-}
-
-export interface MapVibeRuntimeOptions {
-    controls?: ControlVisibilityOverrides;
-    mobileCooperativeGestures?: boolean;
-    rememberLastPosition?: RememberLastPositionValue;
-    rememberLayerVisibility?: RememberLayerVisibilityValue;
-}
-
 export type ResolvedControl = {
     [Name in ControlName]: {
         name: Name;
@@ -131,21 +114,11 @@ export type ResolvedControl = {
     };
 }[ControlName];
 
-export interface ResolvedMapOptions {
+export interface ResolvedControlOptions {
     controls: ResolvedControl[];
     customControls: ResolvedCustomControl[];
-    interaction: Required<InteractionConfig>;
-    rememberLastPosition: RememberLastPositionValue;
-    rememberLayerVisibility: RememberLayerVisibilityValue;
 }
 
-const DEFAULT_INTERACTION: Required<InteractionConfig> = {
-    dragRotate: false,
-    keyboardRotate: false,
-    touchRotation: false,
-    touchPitch: false,
-    mobileCooperativeGestures: true
-};
 const CONTROL_POSITIONS: readonly ControlPosition[] = [
     'top-left',
     'top-right',
@@ -317,41 +290,18 @@ function resolveCustomControls(
     return entries;
 }
 
-export function resolveMapOptions(
-    config: {
-        controls?: ControlsConfig;
-        interaction?: InteractionConfig;
-        rememberLastPosition?: RememberLastPositionValue;
-        rememberLayerVisibility?: RememberLayerVisibilityValue;
-    } = {},
-    runtimeOptions: MapVibeRuntimeOptions = {},
+export function resolveControlOptions(
+    config?: ControlsConfig,
+    overrides?: ControlVisibilityOverrides,
     registeredNames: readonly string[] = []
-): ResolvedMapOptions {
-    const controls = resolveControls(config.controls, registeredNames);
+): ResolvedControlOptions {
+    const controls = resolveControls(config, registeredNames);
     // Apply host-provided visibility overrides after resolving JSON settings.
-    applyVisibilityOverrides(controls, runtimeOptions.controls, registeredNames);
-
-    const interaction = { ...DEFAULT_INTERACTION };
-    for (const key of Object.keys(DEFAULT_INTERACTION) as (keyof InteractionConfig)[]) {
-        if (typeof config.interaction?.[key] === 'boolean') {
-            interaction[key] = config.interaction[key];
-        }
-    }
-    interaction.mobileCooperativeGestures =
-        runtimeOptions.mobileCooperativeGestures ?? interaction.mobileCooperativeGestures;
+    applyVisibilityOverrides(controls, overrides, registeredNames);
 
     return {
         controls,
-        customControls: resolveCustomControls(
-            config.controls,
-            runtimeOptions.controls,
-            registeredNames
-        ),
-        interaction,
-        rememberLastPosition:
-            runtimeOptions.rememberLastPosition ?? config.rememberLastPosition ?? false,
-        rememberLayerVisibility:
-            runtimeOptions.rememberLayerVisibility ?? config.rememberLayerVisibility ?? false
+        customControls: resolveCustomControls(config, overrides, registeredNames)
     };
 }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveMapOptions } from '../src/lib/map/controlConfig.ts';
-import { ReactControlHost } from '../src/lib/map/reactControlHost.ts';
+import { resolveMapOptions } from '../src/lib/map/mapConfig.ts';
+import { ReactControlHost } from '../src/lib/controls/reactControlHost.ts';
 
 test('host controls resolve options, visibility and positions without replacing built-ins', (t) => {
     const warning = t.mock.method(console, 'warn', () => {});

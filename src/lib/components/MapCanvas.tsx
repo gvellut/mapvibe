@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { AddProtocolAction, MissingStyleImageResolver } from 'maplibre-gl';
-import type { InteractionConfig } from '../map/controlConfig';
+import type { InteractionConfig } from '../map/mapConfig';
 import { applyInteractions } from '../map/interactions';
 import { isMobile } from '../utils/deviceDetection';
 

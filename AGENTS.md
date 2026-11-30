@@ -14,6 +14,8 @@ After code changes, before returning to the user, run `npm run lint` and `npm ru
 
 For changes to the library integration API or layer stacking, validate an external caller as well as the standalone sample; standalone checks alone do not cover consumer bundling and React context.
 
+When reorganizing control files, preserve public entry-point exports and existing JSON control names so external consumers do not need configuration changes.
+
 When changing interaction settings, validate keyboard pan, zoom, rotation, and tilt in a browser; handler mocks alone do not verify camera behavior.
 
 When validating persisted browser preferences, isolate test storage and preserve unrelated saved user preferences.

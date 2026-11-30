@@ -10,7 +10,7 @@ import { resolveGeolocateOptions, type ResolvedControl } from './controlConfig';
 import { isMobile } from '../utils/deviceDetection';
 import { ReactControlHost } from './reactControlHost';
 import { InitiallyCollapsedAttributionControl } from './initiallyCollapsedAttributionControl';
-import { TrackingGeolocateControl } from '../components/TrackingGeolocateControl';
+import { TrackingGeolocateControl } from './TrackingGeolocateControl';
 
 export class FullscreenControl implements IControl {
     private container: HTMLDivElement | undefined;

@@ -12,9 +12,10 @@ import {
     saveRememberedLayerVisibility
 } from '../map/rememberLayerVisibility';
 // URL overrides are parsed by App; the new-tab control sets mgc/fs in controls.ts.
-import { getControlName, resolveMapOptions } from '../map/controlConfig';
-import { installControls } from '../map/controls';
-import { ReactControlHost } from '../map/reactControlHost';
+import { getControlName } from '../controls/controlConfig';
+import { resolveMapOptions } from '../map/mapConfig';
+import { installControls } from '../controls/controls';
+import { ReactControlHost } from '../controls/reactControlHost';
 import {
     createLayerState,
     reduceLayerState,
@@ -23,7 +24,7 @@ import {
 } from '../map/layerState';
 import type { InfoPanelData, MapVibeMapProps, MapVibeLayerController } from '../types';
 import { MapCanvas, type MapInstanceHandle } from './MapCanvas';
-import { LayerChooser } from './LayerChooser';
+import { LayerChooser } from '../controls/LayerChooser';
 import { InfoPanel, parseImageSize, parseImagePadding } from './InfoPanel';
 import {
     createBackgroundRuntimeState,
