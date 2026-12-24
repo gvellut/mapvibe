@@ -18,7 +18,7 @@
         },
         "clustered-poi": {
             "type": "geojson",
-            "data": "samples/sample5/poi.geojson",
+            "data": "poi.geojson",
             "cluster": true,
             "clusterMaxZoom": 14,
             "clusterRadius": 60

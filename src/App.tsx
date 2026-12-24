@@ -3,6 +3,7 @@ import { MapVibeMap, type AppConfig, type MapVibeRuntimeOptions } from './lib';
 import { normalizeRememberLastPosition } from './lib/map/rememberLastPosition';
 import { normalizeRememberLayerVisibility } from './lib/map/rememberLayerVisibility';
 import { normalizeOptionalBooleanString } from './lib/utils/stringBoolean';
+import { resolveGeoJsonSources } from './configSources';
 
 const MOBILE_COOPERATIVE_GESTURES_PARAM = 'mgc';
 const REMEMBER_LAST_POSITION_PARAM = 'rlp';
@@ -67,7 +68,8 @@ const App: React.FC = () => {
                 if (!response.ok) {
                     throw new Error(`Failed to fetch config file: ${response.statusText}`);
                 }
-                const configData = await response.json();
+                const configData: AppConfig = await response.json();
+                resolveGeoJsonSources(configData.sources, response.url);
 
                 if (configData.title) {
                     document.title = configData.title;

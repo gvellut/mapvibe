@@ -44,15 +44,15 @@
         },
         "subway-stations": {
             "type": "geojson",
-            "data": "samples/sample1/data/subway-stations.geojson"
+            "data": "data/subway-stations.geojson"
         },
         "subway-stations2": {
             "type": "geojson",
-            "data": "samples/sample1/data/subway-stations2.geojson"
+            "data": "data/subway-stations2.geojson"
         },
         "bike-routes": {
             "type": "geojson",
-            "data": "samples/sample1/data/bike-routes.geojson"
+            "data": "data/bike-routes.geojson"
         }
     },
     "layers": [

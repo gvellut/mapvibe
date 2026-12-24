@@ -133,7 +133,8 @@ When an imported background is selected, MapVibe may switch the map `glyphs` URL
 - Host the `dist` output (see the doc on [Build](#build)) in folder `/mapvibe`.
   - You will have to create a config JSON file and host it on the same server (see the `samples` folder for examples for `config.json` files).
   - Your config JSON file can refer to icons other than the included ones: Host them on your server.
-  - The config can refer to your own GeoJSON data layers: Also host them on your server.
+  - The standalone viewer resolves relative GeoJSON `data` paths against the fetched configuration URL. For example, `"data": "hikes.json"` loads the file beside `config.json`. Paths starting with `/` still use the viewer origin. Absolute URLs and inline GeoJSON are unchanged.
+  - Without a saved position, explicit center and zoom or bounds, the map fits the data. A single location opens at zoom 12 within the configured zoom limits.
 - Embed in your page with `<iframe src="/mapvibe/?config=.../config.json" ...>`.
 
 ### Deployment in Hugo

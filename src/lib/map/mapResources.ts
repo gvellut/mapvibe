@@ -47,7 +47,13 @@ export async function fitMapToBounds(map: maplibregl.Map, sources: Record<string
             });
         });
 
-        if (!bounds.isEmpty()) {
+        if (bounds.isEmpty()) {
+            return;
+        }
+        // A single location has no extent. Keep the surrounding area in view.
+        if (bounds.getWest() === bounds.getEast() && bounds.getSouth() === bounds.getNorth()) {
+            map.jumpTo({ center: bounds.getCenter(), zoom: 12 });
+        } else {
             map.fitBounds(bounds, { padding: 100 });
         }
     } catch (error) {
