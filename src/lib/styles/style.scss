@@ -174,6 +174,10 @@
     }
 }
 
+.maplibregl-ctrl.custom-reset-view-btn button {
+    background: var(--icon-reset-view, url('./ui-icons/home.svg')) center / 20px 20px no-repeat;
+}
+
 .maplibregl-ctrl.custom-fullscreen-btn {
     // Use MapLibre's corner positioning and spacing between control groups.
     width: 28px;

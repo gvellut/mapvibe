@@ -123,6 +123,14 @@ function getPointFeatureCoordinates(feature: MapGeoJSONFeature): [number, number
     return [lng, lat];
 }
 
+export function getInfoPanelItemKey(feature: MapGeoJSONFeature): string {
+    // GeoJSON markers often have no ID, and different markers can share a title.
+    return JSON.stringify([
+        feature.layer.id,
+        feature.id ?? getPointFeatureCoordinates(feature) ?? feature.properties
+    ]);
+}
+
 export async function zoomToClusterFeature(map: maplibregl.Map, feature: MapGeoJSONFeature) {
     const properties = getFeatureProperties(feature);
     const sourceId = getFeatureSourceId(feature);

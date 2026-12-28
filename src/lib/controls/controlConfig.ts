@@ -20,6 +20,7 @@ interface ControlOptionsByName {
     InitiallyCollapsedAttributionControl: AttributionControlOptions;
     GeolocateControl: MapVibeGeolocateControlOptions;
     TrackingGeolocateControl: TrackingGeolocateControlOptions;
+    ResetViewControl: Record<string, never>;
 }
 
 // Register supported controls explicitly; configuration never selects arbitrary constructors.
@@ -70,6 +71,12 @@ export const CONTROL_REGISTRY = {
         aliases: ['TrackingGeolocate'],
         position: 'top-left',
         options: { trackUserLocation: 'auto', zoomToUserAccuracy: false },
+        visible: false
+    },
+    ResetViewControl: {
+        aliases: ['ResetView'],
+        position: 'top-left',
+        options: {},
         visible: false
     }
 } as const satisfies {

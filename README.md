@@ -23,6 +23,7 @@ Made with [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) and React 
     - Add `clusterInteractive: true` on an interactive clustered data layer to make generated cluster features zoom to their expansion level instead of opening the info panel. When omitted or `false`, cluster clicks are ignored and only non-cluster features remain actionable.
     - Add `openUrl: true` on an interactive data layer to open each clicked feature's `url` property in a new tab instead of showing the info panel.
   - `customUi.panel`: Panel color and width.
+    - Selecting a different marker opens its info panel at the top. Clicking the same marker again preserves the scroll position.
     - Optional `imageSizeIsMax: true` uses each feature's `imageSize` as the maximum image box size in the info panel. Default is `false`, which keeps the current full-width behavior.
     - Info panel features can also provide `imageBackgroundColor` as a hex color string such as `#000000` to fill the image wrapper behind the image.
   - `customUi.controls`: Named controls with visibility, position, and constructor options (see below).
@@ -40,6 +41,7 @@ Each `controls` entry accepts a boolean or `{ visible?, position?, options? }`. 
 ```json
 "controls": {
   "NavigationControl": { "options": { "showCompass": false } },
+  "ResetView": true,
   "Scale": { "position": "bottom-right", "options": { "unit": "metric", "maxWidth": 120 } },
   "layerChooser": true,
   "fullscreen": true,
@@ -53,6 +55,7 @@ Names are case-sensitive. Accept the full name below, the same name without `Con
 | Control | Legacy alias | Default position | `options` |
 | --- | --- | --- | --- |
 | `NavigationControl` | `zoom` | `top-left` | `showZoom`, `showCompass`, `visualizePitch`, `visualizeRoll` ([MapLibre](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/NavigationControlOptions/)) |
+| `ResetViewControl` | None | `top-left` | None |
 | `ScaleControl` | `scale` | `bottom-right` | `unit`: `metric`, `imperial`, or `nautical`; `maxWidth` in pixels ([MapLibre](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/ScaleControlOptions/)) |
 | `LayerChooserControl` | `layerChooser` | `top-right` | None |
 | `FullscreenControl` | `fullscreen` | `top-left` | None; opens the current URL in a new tab |
@@ -61,7 +64,9 @@ Names are case-sensitive. Accept the full name below, the same name without `Con
 | `GeolocateControl` | `geolocate` | `top-left` | `positionOptions`, `fitBoundsOptions`, `trackUserLocation`, `showUserLocation`, `showAccuracyCircle` ([MapLibre](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/GeolocateControlOptions/)) |
 | `TrackingGeolocateControl` | None | `top-left` | Same options as `GeolocateControl`, plus `zoomToUserAccuracy` (defaults to `false`) |
 
-When `controls` is absent, the existing five controls are enabled with their positions above, zoom buttons without a compass, metric scale, and expanded attribution. Geolocation and the initially collapsed attribution control are disabled. An explicit object enables only its listed entries; `{}` enables none. Options inherit those defaults, then pass to MapLibre after resolving Mapvibe-specific options.
+When `controls` is absent, Mapvibe enables zoom buttons without a compass, metric scale, the layer chooser, fullscreen, and expanded attribution. An explicit object enables only its listed entries. Use `{}` to hide all controls. Options inherit the defaults above, then pass to MapLibre after resolving Mapvibe-specific options.
+
+Add `"ResetView": true` to `customUi.controls` to show the Home button. It restores the camera from the start of this page load, including any remembered position, configured bounds, or automatic fit to the data. Layer selections stay unchanged. [Sample 6](samples/sample6/config.json) places Home below the navigation buttons.
 
 Use `InitiallyCollapsedAttributionControl` (or `InitiallyCollapsedAttribution`) instead of `AttributionControl` to start attribution closed. Compact mode defaults to `true`; attribution remains closed when its text arrives or changes, and the information button still opens and closes it. Mouse clicks leave the information button focused without a blue ring; keyboard focus keeps its focus indicator. Rapid toggle clicks do not select attribution text. Explicit `compact: false` retains MapLibre's expanded behavior. The original `AttributionControl` keeps MapLibre's behavior, which starts expanded even with `compact: true` and collapses on drag. The subclass is also exported for direct use with `map.addControl(new InitiallyCollapsedAttributionControl(options))`.
 

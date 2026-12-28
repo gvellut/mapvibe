@@ -43,6 +43,7 @@
                 "position": "top-left",
                 "options": { "showCompass": true, "visualizePitch": true }
             },
+            "ResetView": true,
             "Scale": { "options": { "unit": "nautical", "maxWidth": 120 } },
             "LayerChooser": { "position": "top-right" },
             "Fullscreen": { "position": "top-left" },

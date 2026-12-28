@@ -12,24 +12,27 @@ import { ReactControlHost } from './reactControlHost';
 import { InitiallyCollapsedAttributionControl } from './initiallyCollapsedAttributionControl';
 import { TrackingGeolocateControl } from './TrackingGeolocateControl';
 
-export class FullscreenControl implements IControl {
+class ButtonControl implements IControl {
     private container: HTMLDivElement | undefined;
+    private readonly className: string;
+    private readonly title: string;
+    private readonly onClick: () => void;
+
+    constructor(className: string, title: string, onClick: () => void) {
+        this.className = className;
+        this.title = title;
+        this.onClick = onClick;
+    }
 
     onAdd(): HTMLElement {
         this.container = document.createElement('div');
-        this.container.className = 'maplibregl-ctrl maplibregl-ctrl-group custom-fullscreen-btn';
+        this.container.className = `maplibregl-ctrl maplibregl-ctrl-group ${this.className}`;
         const button = document.createElement('button');
         button.type = 'button';
-        button.title = 'See larger';
+        button.title = this.title;
         button.setAttribute('aria-label', button.title);
         button.appendChild(document.createElement('span'));
-        button.onclick = () => {
-            const url = new URL(window.location.href);
-            // Disable cooperative gestures and the new-tab button in the larger view.
-            url.searchParams.set('mgc', 'no');
-            url.searchParams.set('fs', 'no');
-            window.open(url.href, '_blank', 'noopener');
-        };
+        button.onclick = this.onClick;
         this.container.appendChild(button);
         return this.container;
     }
@@ -37,6 +40,18 @@ export class FullscreenControl implements IControl {
     onRemove(): void {
         this.container?.remove();
         this.container = undefined;
+    }
+}
+
+export class FullscreenControl extends ButtonControl {
+    constructor() {
+        super('custom-fullscreen-btn', 'See larger', () => {
+            const url = new URL(window.location.href);
+            // Disable cooperative gestures and the new-tab button in the larger view.
+            url.searchParams.set('mgc', 'no');
+            url.searchParams.set('fs', 'no');
+            window.open(url.href, '_blank', 'noopener');
+        });
     }
 }
 
@@ -52,7 +67,8 @@ export class LayerChooserControl extends ReactControlHost {
 export function installControls(
     map: Map,
     controls: ResolvedControl[],
-    onLayerChooserHostChange: (host: HTMLElement | null) => void
+    onLayerChooserHostChange: (host: HTMLElement | null) => void,
+    onResetView: () => void
 ): void {
     for (const config of controls) {
         if (!config.visible) continue;
@@ -84,6 +100,9 @@ export function installControls(
                 break;
             case 'FullscreenControl':
                 control = new FullscreenControl();
+                break;
+            case 'ResetViewControl':
+                control = new ButtonControl('custom-reset-view-btn', 'Reset view', onResetView);
                 break;
         }
         map.addControl(control, config.position);

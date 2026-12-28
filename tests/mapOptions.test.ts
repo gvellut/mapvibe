@@ -30,7 +30,8 @@ test('missing controls enable the existing five with their previous defaults', (
             ['AttributionControl', 'bottom-left'],
             ['GeolocateControl', 'top-left'],
             ['InitiallyCollapsedAttributionControl', 'bottom-left'],
-            ['TrackingGeolocateControl', 'top-left']
+            ['TrackingGeolocateControl', 'top-left'],
+            ['ResetViewControl', 'top-left']
         ]
     );
     assert.deepEqual(options.controls[0].options, { showCompass: false });
@@ -42,6 +43,21 @@ test('missing controls enable the existing five with their previous defaults', (
     assert.deepEqual(options.controls[7].options, { trackUserLocation: 'auto', zoomToUserAccuracy: false });
     assert.equal(options.controls[7].visible, false);
     assert.equal(options.rememberLastPosition, false);
+});
+
+test('reset view is opt-in and accepts both names and position overrides', () => {
+    for (const name of ['ResetViewControl', 'ResetView']) {
+        assert.deepEqual(resolveMapOptions({ controls: { [name]: true } }).controls, [
+            { name: 'ResetViewControl', visible: true, position: 'top-left', options: {} }
+        ]);
+    }
+    const result = resolveMapOptions(
+        { controls: { ResetView: { visible: false, position: 'bottom-right' } } },
+        { controls: { ResetViewControl: true } }
+    );
+    assert.deepEqual(result.controls, [
+        { name: 'ResetViewControl', visible: true, position: 'bottom-right', options: {} }
+    ]);
 });
 
 test('initially collapsed attribution is opt-in with compact defaults for either name', () => {

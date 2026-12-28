@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Map, MapGeoJSONFeature } from 'maplibre-gl';
 import { buildBackgroundCatalog } from '../src/lib/styles/backgrounds.ts';
 import {
+    getInfoPanelItemKey,
     resolveInteractiveFeatureAction,
     zoomToClusterFeature
 } from '../src/lib/map/featureInteractions.ts';
@@ -42,6 +43,23 @@ function feature(layer: string, properties: Record<string, unknown>): MapGeoJSON
 
 const cluster = feature('clusters', { cluster: true, cluster_id: '12', point_count: 20 });
 const leaf = feature('leaves', { title: 'POI', url: 'https://example.test/poi' });
+
+test('panel identity distinguishes markers with identical content and preserves repeat clicks', () => {
+    const other = feature('leaves', leaf.properties);
+    assert.equal(getInfoPanelItemKey(leaf), getInfoPanelItemKey(other));
+    other.geometry = { type: 'Point', coordinates: [7, 46] };
+    assert.notEqual(getInfoPanelItemKey(leaf), getInfoPanelItemKey(other));
+
+    const first = feature('leaves', leaf.properties);
+    first.id = 0;
+    other.id = 0;
+    assert.equal(getInfoPanelItemKey(first), getInfoPanelItemKey(other));
+    other.id = 1;
+    assert.notEqual(getInfoPanelItemKey(first), getInfoPanelItemKey(other));
+    const anotherLayer = feature('other', leaf.properties);
+    anotherLayer.id = 0;
+    assert.notEqual(getInfoPanelItemKey(first), getInfoPanelItemKey(anotherLayer));
+});
 
 test('opted-in clusters zoom while leaves retain panel or URL actions', () => {
     assert.equal(resolveInteractiveFeatureAction([cluster, leaf], catalog())?.kind, 'cluster-zoom');

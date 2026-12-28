@@ -38,6 +38,7 @@ import {
 } from '../styles/backgrounds';
 import { loadBackgroundImport, cleanupImportedBackgrounds } from '../styles/styleImports';
 import {
+    getInfoPanelItemKey,
     getInteractiveFeatureActionAtPoint,
     zoomToClusterFeature
 } from '../map/featureInteractions';
@@ -71,8 +72,7 @@ export const MapVibeMap = ({
 
     const [layerChooserVisible, setLayerChooserVisible] = useState(false);
     const [layerChooserHost, setLayerChooserHost] = useState<HTMLElement | null>(null);
-    const [infoPanelVisible, setInfoPanelVisible] = useState(false);
-    const [infoPanelData, setInfoPanelData] = useState<InfoPanelData>({});
+    const [infoPanel, setInfoPanel] = useState<{ key: string; data: InfoPanelData } | null>(null);
     const rememberLayerVisibilityScope = normalizeRememberLayerVisibility(
         resolvedOptions.rememberLayerVisibility
     );
@@ -155,7 +155,7 @@ export const MapVibeMap = ({
                     backgroundRuntimeRef.current
                 ),
             getImportInfo: (id: string) => getImportInfo(backgroundRuntimeRef.current, id),
-            closeInfoPanel: () => setInfoPanelVisible(false)
+            closeInfoPanel: () => setInfoPanel(null)
         }),
         []
     );
@@ -263,6 +263,17 @@ export const MapVibeMap = ({
             visibleDataLayersRef.current
         );
 
+        // Capture the loaded camera, including remembered positions and configured bounds.
+        let homeView: maplibregl.JumpToOptions = {
+            center: map.getCenter(),
+            zoom: map.getZoom(),
+            bearing: map.getBearing(),
+            pitch: map.getPitch(),
+            roll: map.getRoll(),
+            padding: map.getPadding()
+        };
+        const resetView = () => map.easeTo(homeView);
+
         // Keep built-in and host controls in the JSON's order within each corner.
         // Runtime-enabled, omitted controls follow the explicitly configured entries.
         const controlOrder = new Set([
@@ -275,7 +286,7 @@ export const MapVibeMap = ({
         for (const name of controlOrder) {
             const builtIn = resolvedOptions.controls.find((control) => control.name === name);
             if (builtIn) {
-                installControls(map, [builtIn], setLayerChooserHost);
+                installControls(map, [builtIn], setLayerChooserHost, resetView);
                 continue;
             }
             const control = resolvedOptions.customControls.find((control) => control.name === name);
@@ -311,7 +322,8 @@ export const MapVibeMap = ({
             !hasConfiguredBounds &&
             currentConfig.sources
         ) {
-            await fitMapToBounds(map, currentConfig.sources);
+            const fittedView = await fitMapToBounds(map, currentConfig.sources);
+            homeView = { ...homeView, ...fittedView };
         }
     }, [
         ensureConfiguredImportsLoaded,
@@ -344,12 +356,12 @@ export const MapVibeMap = ({
         );
 
         if (!action) {
-            setInfoPanelVisible(false);
+            setInfoPanel(null);
             return;
         }
 
         if (action.kind === 'cluster-zoom') {
-            setInfoPanelVisible(false);
+            setInfoPanel(null);
             await zoomToClusterFeature(map, action.feature);
             return;
         }
@@ -372,15 +384,17 @@ export const MapVibeMap = ({
         const imageSize = parseImageSize(properties.imageSize);
         const imagePadding = parseImagePadding(properties.imagePadding);
 
-        setInfoPanelData({
-            title: properties.title,
-            description: properties.description,
-            imageUrl: properties.imageUrl,
-            imageBackgroundColor: properties.imageBackgroundColor,
-            imageSize: imageSize,
-            imagePadding: imagePadding
+        setInfoPanel({
+            key: getInfoPanelItemKey(action.feature),
+            data: {
+                title: properties.title,
+                description: properties.description,
+                imageUrl: properties.imageUrl,
+                imageBackgroundColor: properties.imageBackgroundColor,
+                imageSize,
+                imagePadding
+            }
         });
-        setInfoPanelVisible(true);
 
         const { recenterOnOpen, marginRecenterOnOpen } = currentConfig.customUi.panel;
         if (recenterOnOpen && window.innerWidth > INFO_PANEL_DESKTOP_WIDTH) {
@@ -470,7 +484,7 @@ export const MapVibeMap = ({
                 onDrag={() => setLayerChooserVisible(false)}
                 onMoveEnd={onMapMoveEnd}
                 onDblClick={() => {
-                    setInfoPanelVisible(false);
+                    setInfoPanel(null);
                     setLayerChooserVisible(false);
                 }}
                 resolveMissingStyleImage={resolveMissingStyleImage}
@@ -485,7 +499,7 @@ export const MapVibeMap = ({
                         visible={layerChooserVisible}
                         onToggle={() => {
                             setLayerChooserVisible(!layerChooserVisible);
-                            setInfoPanelVisible(false);
+                            setInfoPanel(null);
                         }}
                         selectedBackgroundLayer={selectedBackgroundLayer}
                         visibleDataLayers={visibleDataLayers}
@@ -512,11 +526,12 @@ export const MapVibeMap = ({
                         : null;
                 })}
 
-            {infoPanelVisible && (
+            {infoPanel && (
                 <InfoPanel
+                    key={infoPanel.key}
                     config={config.customUi.panel}
-                    data={infoPanelData}
-                    onClose={() => setInfoPanelVisible(false)}
+                    data={infoPanel.data}
+                    onClose={() => setInfoPanel(null)}
                 />
             )}
         </div>

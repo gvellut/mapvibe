@@ -3,7 +3,7 @@ import type * as maplibregl from 'maplibre-gl';
 import type { AppConfig } from '../types';
 
 /**
- * Calculates the bounding box of all GeoJSON sources and fits the map view.
+ * Fits the map to all GeoJSON sources and returns the target for Reset View.
  */
 export async function fitMapToBounds(map: maplibregl.Map, sources: Record<string, any>) {
     const bounds = new LngLatBounds();
@@ -53,9 +53,13 @@ export async function fitMapToBounds(map: maplibregl.Map, sources: Record<string
         // A single location has no extent. Keep the surrounding area in view.
         if (bounds.getWest() === bounds.getEast() && bounds.getSouth() === bounds.getNorth()) {
             map.jumpTo({ center: bounds.getCenter(), zoom: 12 });
-        } else {
-            map.fitBounds(bounds, { padding: 100 });
+            return { center: map.getCenter(), zoom: map.getZoom() };
         }
+
+        // Use the same target as fitBounds, even if a gesture interrupts the flight.
+        const target = map.cameraForBounds(bounds, { padding: 100 });
+        if (target) map.flyTo(target);
+        return target;
     } catch (error) {
         console.error('Could not fit map to bounds:', error);
     }
