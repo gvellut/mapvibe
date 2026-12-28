@@ -1,8 +1,10 @@
 import type React from 'react';
+import type { MapLabels } from '../translations';
 import type { BackgroundLayerConfig, DataLayerConfig } from '../types';
 
 // Layer Chooser Component, rendered inside its MapLibre control host.
 export const LayerChooser: React.FC<{
+    labels: MapLabels;
     backgroundLayers: readonly BackgroundLayerConfig[];
     dataLayers: readonly DataLayerConfig[];
     visible: boolean;
@@ -12,6 +14,7 @@ export const LayerChooser: React.FC<{
     onBackgroundLayerChange: (layerId: string) => void;
     onDataLayerToggle: (layerId: string, visible: boolean) => void;
 }> = ({
+    labels,
     backgroundLayers,
     dataLayers,
     visible,
@@ -23,10 +26,16 @@ export const LayerChooser: React.FC<{
 }) => {
     return (
         <>
-            <button className="layer-chooser-btn" type="button" title="Layers" onClick={onToggle} />
+            <button
+                className="layer-chooser-btn"
+                type="button"
+                title={labels.layers}
+                aria-label={labels.layers}
+                onClick={onToggle}
+            />
             {visible && (
                 <div className="layer-chooser-panel visible">
-                    <h4>Background Layers</h4>
+                    <h4>{labels.backgroundLayers}</h4>
                     {backgroundLayers.map((layer) => (
                         <div key={layer.id}>
                             <input
@@ -40,7 +49,7 @@ export const LayerChooser: React.FC<{
                         </div>
                     ))}
 
-                    <h4>Data Layers</h4>
+                    <h4>{labels.dataLayers}</h4>
                     {dataLayers.map((layer) => (
                         <div key={layer.id}>
                             <input

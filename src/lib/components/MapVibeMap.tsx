@@ -11,10 +11,12 @@ import {
     loadRememberedLayerVisibility,
     saveRememberedLayerVisibility
 } from '../map/rememberLayerVisibility';
-// URL overrides are parsed by App; the new-tab control sets mgc/fs in controls.ts.
+// App reads URL overrides. The new-tab control writes the current language and mgc/fs.
 import { getControlName } from '../controls/controlConfig';
 import { resolveMapOptions } from '../map/mapConfig';
-import { installControls } from '../controls/controls';
+import { createControl } from '../controls/controls';
+import { fullscreenUrl } from '../controls/fullscreen';
+import { getMapLabels } from '../translations';
 import { ReactControlHost } from '../controls/reactControlHost';
 import {
     createLayerState,
@@ -50,17 +52,19 @@ const INFO_PANEL_DESKTOP_WIDTH = 450;
 // --- MAP ORCHESTRATION COMPONENT ---
 export const MapVibeMap = ({
     config,
+    lang,
     customProtocols,
     runtimeOptions,
     controlComponents,
     ref
 }: MapVibeMapProps) => {
+    const labels = getMapLabels(lang);
     // Map options are resolved once, matching the map's initialization-based lifecycle.
     const [registeredComponents] = useState(() => ({ ...controlComponents }));
     const [resolvedOptions] = useState(() =>
         resolveMapOptions(config.customUi, runtimeOptions, Object.keys(registeredComponents))
     );
-    const [customHosts, setCustomHosts] = useState<Record<string, HTMLElement>>({});
+    const [controlHosts, setControlHosts] = useState<Record<string, HTMLElement>>({});
     const [loadedMap, setLoadedMap] = useState<maplibregl.Map | null>(null);
     const backgroundCatalog = useMemo(() => buildBackgroundCatalog(config), [config]);
     const initialMapStyle = useMemo(() => createInitialMapStyle(config), [config]);
@@ -68,10 +72,10 @@ export const MapVibeMap = ({
     const configRef = useRef(config);
 
     const mapRef = useRef<MapInstanceHandle>(null);
+    const homeView = useRef<maplibregl.JumpToOptions>({});
     const backgroundRuntimeRef = useRef<BackgroundRuntimeState>(createBackgroundRuntimeState());
 
     const [layerChooserVisible, setLayerChooserVisible] = useState(false);
-    const [layerChooserHost, setLayerChooserHost] = useState<HTMLElement | null>(null);
     const [infoPanel, setInfoPanel] = useState<{ key: string; data: InfoPanelData } | null>(null);
     const rememberLayerVisibilityScope = normalizeRememberLayerVisibility(
         resolvedOptions.rememberLayerVisibility
@@ -264,7 +268,7 @@ export const MapVibeMap = ({
         );
 
         // Capture the loaded camera, including remembered positions and configured bounds.
-        let homeView: maplibregl.JumpToOptions = {
+        homeView.current = {
             center: map.getCenter(),
             zoom: map.getZoom(),
             bearing: map.getBearing(),
@@ -272,7 +276,6 @@ export const MapVibeMap = ({
             roll: map.getRoll(),
             padding: map.getPadding()
         };
-        const resetView = () => map.easeTo(homeView);
 
         // Keep built-in and host controls in the JSON's order within each corner.
         // Runtime-enabled, omitted controls follow the explicitly configured entries.
@@ -285,21 +288,20 @@ export const MapVibeMap = ({
         ]);
         for (const name of controlOrder) {
             const builtIn = resolvedOptions.controls.find((control) => control.name === name);
-            if (builtIn) {
-                installControls(map, [builtIn], setLayerChooserHost, resetView);
-                continue;
-            }
-            const control = resolvedOptions.customControls.find((control) => control.name === name);
+            const control = builtIn ?? resolvedOptions.customControls.find((c) => c.name === name);
             if (!control?.visible) continue;
+            const onHostChange = (host: HTMLElement | null) => {
+                setControlHosts((previous) => {
+                    const next = { ...previous };
+                    if (host) next[name] = host;
+                    else delete next[name];
+                    return next;
+                });
+            };
             map.addControl(
-                new ReactControlHost(control.position, (host) => {
-                    setCustomHosts((previous) => {
-                        const next = { ...previous };
-                        if (host) next[control.name] = host;
-                        else delete next[control.name];
-                        return next;
-                    });
-                }),
+                builtIn
+                    ? createControl(builtIn, onHostChange)
+                    : new ReactControlHost(control.position, onHostChange),
                 control.position
             );
         }
@@ -323,7 +325,7 @@ export const MapVibeMap = ({
             currentConfig.sources
         ) {
             const fittedView = await fitMapToBounds(map, currentConfig.sources);
-            homeView = { ...homeView, ...fittedView };
+            homeView.current = { ...homeView.current, ...fittedView };
         }
     }, [
         ensureConfiguredImportsLoaded,
@@ -491,9 +493,43 @@ export const MapVibeMap = ({
                 customProtocols={customProtocols}
             />
 
-            {layerChooserHost &&
+            {controlHosts.FullscreenControl &&
+                createPortal(
+                    <button
+                        type="button"
+                        title={labels.fullscreen}
+                        aria-label={labels.fullscreen}
+                        onClick={() =>
+                            window.open(
+                                fullscreenUrl(window.location.href, labels.lang),
+                                '_blank',
+                                'noopener'
+                            )
+                        }
+                    >
+                        <span />
+                    </button>,
+                    controlHosts.FullscreenControl
+                )}
+
+            {controlHosts.ResetViewControl &&
+                loadedMap &&
+                createPortal(
+                    <button
+                        type="button"
+                        title={labels.resetView}
+                        aria-label={labels.resetView}
+                        onClick={() => loadedMap.easeTo(homeView.current)}
+                    >
+                        <span />
+                    </button>,
+                    controlHosts.ResetViewControl
+                )}
+
+            {controlHosts.LayerChooserControl &&
                 createPortal(
                     <LayerChooser
+                        labels={labels}
                         backgroundLayers={layerController.backgroundLayers}
                         dataLayers={layerController.dataLayers}
                         visible={layerChooserVisible}
@@ -506,12 +542,12 @@ export const MapVibeMap = ({
                         onBackgroundLayerChange={handleBackgroundLayerChange}
                         onDataLayerToggle={handleDataLayerToggle}
                     />,
-                    layerChooserHost
+                    controlHosts.LayerChooserControl
                 )}
 
             {loadedMap &&
                 resolvedOptions.customControls.map((control) => {
-                    const host = customHosts[control.name];
+                    const host = controlHosts[control.name];
                     const Component = registeredComponents[control.name];
                     return host && Component
                         ? createPortal(

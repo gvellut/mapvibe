@@ -3,21 +3,25 @@ import { MapVibeMap, type AppConfig, type MapVibeRuntimeOptions } from './lib';
 import { normalizeRememberLastPosition } from './lib/map/rememberLastPosition';
 import { normalizeRememberLayerVisibility } from './lib/map/rememberLayerVisibility';
 import { normalizeOptionalBooleanString } from './lib/utils/stringBoolean';
+import { getMapLabels } from './lib/translations';
 import { resolveGeoJsonSources } from './configSources';
 
 const MOBILE_COOPERATIVE_GESTURES_PARAM = 'mgc';
 const REMEMBER_LAST_POSITION_PARAM = 'rlp';
 const REMEMBER_LAYER_VISIBILITY_PARAM = 'rlv';
 const FULLSCREEN_PARAM = 'fs';
+const LANGUAGE_PARAM = 'lang';
 
 const App: React.FC = () => {
     const [config, setConfig] = useState<AppConfig | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [runtimeOptions, setRuntimeOptions] = useState<MapVibeRuntimeOptions>({});
+    const [urlParams] = useState(() => new URLSearchParams(window.location.search));
+    const { lang } = getMapLabels(urlParams.get(LANGUAGE_PARAM));
 
     useEffect(() => {
+        document.documentElement.lang = lang;
         const initializeApp = async () => {
-            const urlParams = new URLSearchParams(window.location.search);
             const configUrl = urlParams.get('config');
             const mobileCooperativeGesturesParam = urlParams.get(MOBILE_COOPERATIVE_GESTURES_PARAM);
             const rememberLastPositionParam = urlParams.get(REMEMBER_LAST_POSITION_PARAM);
@@ -84,7 +88,7 @@ const App: React.FC = () => {
         };
 
         initializeApp();
-    }, []);
+    }, [lang, urlParams]);
 
     if (error) {
         return (
@@ -96,7 +100,7 @@ const App: React.FC = () => {
         return null;
     }
 
-    return <MapVibeMap config={config} runtimeOptions={runtimeOptions} />;
+    return <MapVibeMap config={config} lang={lang} runtimeOptions={runtimeOptions} />;
 };
 
 export default App;

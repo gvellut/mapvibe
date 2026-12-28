@@ -111,6 +111,8 @@ In `"customUi" > "panel"`,  to recenter marker when it would be covered by info 
 "recenterOnOpen": true
 ```
 
+Use `/mapvibe/?config=/carte/config.json&lang=fr` for French controls. The standalone app sets the document language and passes it to the map. French tags such as `fr-CA` select French. Missing or unsupported values default to English. The fullscreen button carries the active language into the new tab.
+
 To override mobile cooperative gestures (two-finger pan on mobile) in the standalone `/mapvibe` app, add `mgc=y` to the URL. `mgc=0`, `mgc=n`, or `mgc=no` disables it. The fullscreen button opens its new tab with `mgc=no`.
 
 To remember the last map position, use `rlp=page` or `rlp=domain` in the standalone `/mapvibe` URL:
@@ -127,7 +129,7 @@ Both persistence settings use localStorage independently. `page` uses hostname +
 
 To override the fullscreen button in the standalone `/mapvibe` app, use `fs=y` to force-enable it or `fs=0`, `fs=n`, or `fs=no` to force-disable it. Visibility overrides preserve the control's configured options and position. The fullscreen button opens the new tab with `fs=no` so that view does not show another fullscreen button.
 
-Absent or invalid `mgc`, `rlp`, `rlv`, and `fs` values defer to JSON and then defaults. URL parsing stays in the standalone app; it passes one `runtimeOptions` prop to the library. No URL overrides are provided for the other controls.
+Absent or invalid `mgc`, `rlp`, `rlv`, and `fs` values defer to JSON and then defaults. The standalone app parses these four URL overrides and passes them in `runtimeOptions`. No URL overrides are provided for the other controls.
 
 When enabled, the remembered position takes precedence over `center`, `zoom`, `bounds`, and auto-fit-to-data on reload.
 
@@ -275,7 +277,9 @@ function App({ config }: { config: AppConfig }) {
 
 The library's public entry point is `src/lib/index.tsx`, which imports the stylesheet and re-exports the component and public types. Internal modules are grouped by responsibility: `components` contains React rendering and lifecycle components, `map` contains MapLibre behavior, `styles` contains map-style processing and visual assets, and `utils` contains shared browser and parsing helpers. Component orchestration lives in `src/lib/components/MapVibeMap.tsx`. Application code should continue importing from `mapvibe`.
 
-Use `runtimeOptions` for host-provided overrides:
+Pass the current UI language as `<MapVibeMap config={config} lang={lang} />`. Keep `lang` in the parent state and keep the same `config` object when switching languages. This updates the layer chooser, fullscreen and reset controls in place, preserving the camera, selected layers and open panel. Layer names and feature content still come from your data. The fullscreen button opens the host URL with the current `lang` parameter, which the host can read on startup.
+
+Use `runtimeOptions` for initialization overrides.
 
 ```tsx
 <MapVibeMap

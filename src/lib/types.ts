@@ -135,6 +135,8 @@ export type ControlComponents = Record<string, React.ComponentType<MapVibeContro
 
 export interface MapVibeMapProps {
     config: AppConfig;
+    /** Live control language. French for fr and fr-* tags, English by default. */
+    lang?: string;
     customProtocols?: Array<{ name: string; loadFn: AddProtocolAction }>;
     /** Component names referenced by customUi.controls; built-in names are reserved. */
     controlComponents?: ControlComponents;
