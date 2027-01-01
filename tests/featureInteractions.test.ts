@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import type { Map, MapGeoJSONFeature } from 'maplibre-gl';
 import { buildBackgroundCatalog } from '../src/lib/styles/backgrounds.ts';
 import {
+    getHoverTitle,
     getInfoPanelItemKey,
     resolveInteractiveFeatureAction,
     zoomToClusterFeature
 } from '../src/lib/map/featureInteractions.ts';
 
-function catalog(clusterInteractive = true, openUrl = false) {
+function catalog(clusterInteractive = true, openUrl = false, hoverTitle = false) {
     return buildBackgroundCatalog({
         layers: [
             { id: 'clusters', type: 'circle' },
@@ -24,6 +25,7 @@ function catalog(clusterInteractive = true, openUrl = false) {
                     layerIds: ['clusters', 'leaves'],
                     interactive: true,
                     clusterInteractive,
+                    hoverTitle,
                     openUrl
                 }
             ]
@@ -43,6 +45,22 @@ function feature(layer: string, properties: Record<string, unknown>): MapGeoJSON
 
 const cluster = feature('clusters', { cluster: true, cluster_id: '12', point_count: 20 });
 const leaf = feature('leaves', { title: 'POI', url: 'https://example.test/poi' });
+
+test('hover titles follow the top actionable feature and require opt-in', () => {
+    const enabled = catalog(true, false, true);
+    assert.equal(getHoverTitle(resolveInteractiveFeatureAction([leaf], catalog())), null);
+    assert.equal(getHoverTitle(resolveInteractiveFeatureAction([leaf], enabled)), 'POI');
+    assert.equal(getHoverTitle(resolveInteractiveFeatureAction([cluster, leaf], enabled)), null);
+    assert.equal(getHoverTitle(null), null);
+    for (const title of [undefined, '   ', 123]) {
+        const action = resolveInteractiveFeatureAction([feature('leaves', { title })], enabled);
+        assert.equal(getHoverTitle(action), null);
+    }
+    const plain = feature('leaves', { title: '  A < B  ' });
+    const action = resolveInteractiveFeatureAction([plain], catalog(true, true, true));
+    assert.equal(getHoverTitle(action), 'A < B');
+    assert.equal(action?.kind, 'open-url');
+});
 
 test('panel identity distinguishes markers with identical content and preserves repeat clicks', () => {
     const other = feature('leaves', leaf.properties);

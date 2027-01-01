@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import type * as maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import {
     normalizeRememberLastPosition,
     loadRememberedViewState,
@@ -40,6 +40,7 @@ import {
 } from '../styles/backgrounds';
 import { loadBackgroundImport, cleanupImportedBackgrounds } from '../styles/styleImports';
 import {
+    getHoverTitle,
     getInfoPanelItemKey,
     getInteractiveFeatureActionAtPoint,
     zoomToClusterFeature
@@ -307,15 +308,6 @@ export const MapVibeMap = ({
         }
         setLoadedMap(map);
 
-        map.on('mousemove', (e) => {
-            const action = getInteractiveFeatureActionAtPoint(
-                map,
-                e.point,
-                backgroundCatalogRef.current
-            );
-            map.getCanvas().style.cursor = action ? 'pointer' : '';
-        });
-
         ensureConfiguredImportsLoaded();
 
         if (
@@ -335,6 +327,53 @@ export const MapVibeMap = ({
         hasConfiguredCenterZoom,
         hasRememberedViewState
     ]);
+
+    useEffect(() => {
+        if (!loadedMap) return;
+        const canvas = loadedMap.getCanvas();
+        let popup: maplibregl.Popup | undefined;
+        let currentTitle: string | null = null;
+        const clearHover = () => {
+            canvas.style.cursor = '';
+            popup?.remove();
+            currentTitle = null;
+        };
+        const onHover = (event: maplibregl.MapMouseEvent) => {
+            const action = getInteractiveFeatureActionAtPoint(
+                loadedMap,
+                event.point,
+                backgroundCatalogRef.current
+            );
+            canvas.style.cursor = action ? 'pointer' : '';
+            const title = getHoverTitle(action);
+            if (!title) {
+                if (currentTitle) popup?.remove();
+            } else {
+                popup ??= new maplibregl.Popup({
+                    className: 'mapvibe-hover-title',
+                    closeButton: false,
+                    closeOnClick: false,
+                    focusAfterOpen: false,
+                    offset: 12
+                });
+                popup.setLngLat(event.lngLat);
+                if (title !== currentTitle) popup.setText(title);
+                if (!popup.isOpen()) popup.addTo(loadedMap);
+            }
+            currentTitle = title;
+        };
+        loadedMap.on('mousemove', onHover);
+        loadedMap.on('mouseout', clearHover);
+        loadedMap.on('movestart', clearHover);
+        loadedMap.on('click', clearHover);
+        return () => {
+            loadedMap.off('mousemove', onHover);
+            loadedMap.off('mouseout', clearHover);
+            loadedMap.off('movestart', clearHover);
+            loadedMap.off('click', clearHover);
+            clearHover();
+        };
+    }, [loadedMap, visibleDataLayers]);
 
     const onMapMoveEnd = useCallback(() => {
         const map = mapRef.current?.getMap();

@@ -1,6 +1,13 @@
 /* Import MapLibre GL JS CSS */
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
+/* A hover label must never intercept the click meant for its feature. */
+.mapvibe-hover-title .maplibregl-popup-content {
+    pointer-events: none;
+    padding: 4px 8px;
+    border-radius: 0;
+}
+
 /* Prevent rapid toggle clicks from selecting attribution text. */
 .mapvibe-initially-collapsed-attribution {
     -webkit-user-select: none;

@@ -80,6 +80,8 @@ When finishing the work, update this AGENTS.md with consideration for future wor
 
 ## Recent Notes
 
+- Check hover labels with overlapping interactive layers. The label and click must refer to the same feature, including when a cluster covers a leaf.
+
 - When changing camera startup or reset behavior, test an interrupted initial fit in a browser. Waiting for the animation to finish can hide bugs in the saved view.
 - Validate geolocation gesture behavior against both this checkout's MapLibre version and the external consumer's version; their native tracking handlers differ. Include gestures during recentering and location updates after tracking loses focus.
 - When upgrading dependencies, validate the standalone app's sample page as well as its build; type checking alone does not verify worker startup or custom marker image loading.

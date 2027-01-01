@@ -20,6 +20,7 @@ Made with [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) and React 
     - The root-level `layers` array supplies MapLibre layer definitions; its order does not determine data-layer stacking. Visibility toggles preserve the configured stacking, including layers that start hidden. Runtime data reordering through the layer controller updates both chooser and map order.
     - Data layers default to visible. Set `visible: false` to start hidden.
     - Set `interactive: true` to make a data layer clickable.
+    - Set `hoverTitle: true` on an interactive data layer to show the feature's `title` as plain text on pointer hover. Clusters and features without a text title have no tooltip. Click and tap keep their configured action.
     - Add `clusterInteractive: true` on an interactive clustered data layer to make generated cluster features zoom to their expansion level instead of opening the info panel. When omitted or `false`, cluster clicks are ignored and only non-cluster features remain actionable.
     - Add `openUrl: true` on an interactive data layer to open each clicked feature's `url` property in a new tab instead of showing the info panel.
   - `customUi.panel`: Panel color and width.

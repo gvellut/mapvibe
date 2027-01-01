@@ -65,6 +65,14 @@ export function resolveInteractiveFeatureAction(
     return null;
 }
 
+export function getHoverTitle(action: InteractiveFeatureAction | null): string | null {
+    if (!action?.dataLayer.hoverTitle || action.kind === 'cluster-zoom') {
+        return null;
+    }
+    const title = action.properties.title;
+    return typeof title === 'string' ? title.trim() || null : null;
+}
+
 function getFeatureProperties(feature: MapGeoJSONFeature): Record<string, any> {
     return (feature.properties ?? {}) as Record<string, any>;
 }

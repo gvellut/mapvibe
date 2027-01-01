@@ -32,6 +32,8 @@ export interface DataLayerConfig {
     /** Optional UI image, interpreted by the host control. */
     thumbnailUrl?: string;
     interactive?: boolean;
+    /** Display the feature title as plain text on pointer hover. */
+    hoverTitle?: boolean;
     clusterInteractive?: boolean;
     openUrl?: boolean;
 }
