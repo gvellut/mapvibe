@@ -43,6 +43,7 @@ import {
     getHoverTitle,
     getInfoPanelItemKey,
     getInteractiveFeatureActionAtPoint,
+    openFeatureUrl,
     zoomToClusterFeature
 } from '../map/featureInteractions';
 import { fitMapToBounds, loadCustomImageOnDemand } from '../map/mapResources';
@@ -408,16 +409,7 @@ export const MapVibeMap = ({
         }
 
         if (action.kind === 'open-url') {
-            const properties = action.properties;
-            const featureUrl = typeof properties?.url === 'string' ? properties.url : undefined;
-            if (!featureUrl) {
-                console.warn(
-                    `Feature in data layer "${action.dataLayer.id}" is missing a string "url" property.`,
-                    action.feature
-                );
-            } else {
-                window.open(featureUrl, '_blank', 'noopener,noreferrer');
-            }
+            openFeatureUrl(action.feature, action.dataLayer);
             return;
         }
 

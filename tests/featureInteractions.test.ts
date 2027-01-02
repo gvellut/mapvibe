@@ -5,6 +5,7 @@ import { buildBackgroundCatalog } from '../src/lib/styles/backgrounds.ts';
 import {
     getHoverTitle,
     getInfoPanelItemKey,
+    openFeatureUrl,
     resolveInteractiveFeatureAction,
     zoomToClusterFeature
 } from '../src/lib/map/featureInteractions.ts';
@@ -60,6 +61,32 @@ test('hover titles follow the top actionable feature and require opt-in', () => 
     const action = resolveInteractiveFeatureAction([plain], catalog(true, true, true));
     assert.equal(getHoverTitle(action), 'A < B');
     assert.equal(action?.kind, 'open-url');
+});
+
+test('feature links default to new tabs and can navigate the embedding page', (t) => {
+    const open = t.mock.fn();
+    Object.defineProperty(globalThis, 'window', {
+        configurable: true,
+        value: { open, document: { baseURI: 'https://example.test/mapvibe/' } }
+    });
+    t.after(() => Reflect.deleteProperty(globalThis, 'window'));
+    const layer = catalog(true, true).dataLayerEntries[0];
+    openFeatureUrl(leaf, layer);
+    openFeatureUrl(feature('leaves', { url: '/point/lac/' }), { ...layer, openUrlTarget: '_top' });
+    assert.deepEqual(
+        open.mock.calls.map((call) => call.arguments),
+        [
+            ['https://example.test/poi', '_blank', 'noopener,noreferrer'],
+            ['https://example.test/point/lac/', '_top', 'noopener,noreferrer']
+        ]
+    );
+
+    const warning = t.mock.method(console, 'warn', () => {});
+    for (const url of [undefined, 'data:text/plain,example']) {
+        openFeatureUrl(feature('leaves', { url }), { ...layer, openUrlTarget: '_top' });
+    }
+    assert.equal(warning.mock.callCount(), 2);
+    assert.equal(open.mock.callCount(), 2);
 });
 
 test('panel identity distinguishes markers with identical content and preserves repeat clicks', () => {

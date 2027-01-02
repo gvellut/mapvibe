@@ -90,5 +90,6 @@ When finishing the work, update this AGENTS.md with consideration for future wor
 - `customUi.dataLayers[].clusterInteractive` is an opt-in flag for clustered interactive GeoJSON layers. When `true`, generated cluster features zoom to their expansion zoom and do not open the info panel; leaf features in the same data layer keep the existing `openUrl` or info-panel behavior.
 - Keep URL parsing in the standalone app and pass initialization overrides through `runtimeOptions`. Test live language changes with the layer chooser already open and a host URL that disagrees with the React language, then check the new tab.
 - Check embedded deployments where the viewer and the map bundle live in different directories when changing how the standalone app loads resources.
+- Test feature link targets in an iframe. Check both the host page URL and the number of tabs after a marker click.
 - The custom fullscreen button opens a new tab with `mgc=no` and `fs=no`, so the fullscreen view disables cooperative gestures and hides the fullscreen button itself.
 - Shared boolean-string parsing lives in `src/lib/utils/stringBoolean.ts`; reuse `isFalseString`, `isTrueString`, or `normalizeOptionalBooleanString` instead of duplicating accepted string lists.

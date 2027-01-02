@@ -36,6 +36,8 @@ export interface DataLayerConfig {
     hoverTitle?: boolean;
     clusterInteractive?: boolean;
     openUrl?: boolean;
+    /** Open feature links in a new tab (default) or navigate the entire current tab. */
+    openUrlTarget?: '_blank' | '_top';
 }
 
 export interface CustomUiConfig {

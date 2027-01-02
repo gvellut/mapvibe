@@ -22,7 +22,8 @@ Made with [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) and React 
     - Set `interactive: true` to make a data layer clickable.
     - Set `hoverTitle: true` on an interactive data layer to show the feature's `title` as plain text on pointer hover. Clusters and features without a text title have no tooltip. Click and tap keep their configured action.
     - Add `clusterInteractive: true` on an interactive clustered data layer to make generated cluster features zoom to their expansion level instead of opening the info panel. When omitted or `false`, cluster clicks are ignored and only non-cluster features remain actionable.
-    - Add `openUrl: true` on an interactive data layer to open each clicked feature's `url` property in a new tab instead of showing the info panel.
+    - Add `openUrl: true` on an interactive data layer to follow the clicked feature's `url` directly. The default `openUrlTarget: "_blank"` opens a new tab.
+    - Set `openUrlTarget: "_top"` with `openUrl: true` to navigate the current tab, including the page containing an embedded map. This target accepts HTTP and HTTPS links, including relative URLs resolved against the viewer document.
   - `customUi.panel`: Panel color and width.
     - Selecting a different marker opens its info panel at the top. Clicking the same marker again preserves the scroll position.
     - Optional `imageSizeIsMax: true` uses each feature's `imageSize` as the maximum image box size in the info panel. Default is `false`, which keeps the current full-width behavior.

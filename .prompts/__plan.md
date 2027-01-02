@@ -1,4 +1,3 @@
-* [home scroll pan](M_tasks/R_home_scroll_pan.md)
 - [gradient background](M_tasks/S_gradient_background.md)
 - [Header additional](A_tasks/L_Header.md)
 - [Runtime controls simpllify only fullscreen](M_tasks/O_Runtime_controls_simpllify_only_fullscreen.md)
@@ -18,3 +17,4 @@
 ! [Layer visiblity memory](M_tasks/N_Layer_visiblity_memory.md)
 ! [Geolocate Control](A_tasks/J_geolocate_control.md)
 ! [coherent stacking order of layers](M_tasks/P_coherent_stacking_order_of_layers.md)
+! [home scroll pan](M_tasks/R_home_scroll_pan.md)

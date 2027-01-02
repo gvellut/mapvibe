@@ -65,6 +65,29 @@ export function resolveInteractiveFeatureAction(
     return null;
 }
 
+export function openFeatureUrl(feature: MapGeoJSONFeature, dataLayer: DataLayerConfig) {
+    const url = feature.properties?.url;
+    if (typeof url !== 'string' || !url.trim()) {
+        console.warn(
+            `Feature in data layer "${dataLayer.id}" is missing a string "url" property.`,
+            feature
+        );
+        return;
+    }
+
+    if (dataLayer.openUrlTarget === '_top') {
+        // Only allow web links from GeoJSON to navigate the embedding page.
+        const destination = URL.parse(url, window.document.baseURI);
+        if (!destination || !['https:', 'http:'].includes(destination.protocol)) {
+            console.warn(`Invalid web link in data layer "${dataLayer.id}".`, feature);
+            return;
+        }
+        window.open(destination.href, '_top', 'noopener,noreferrer');
+    } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+}
+
 export function getHoverTitle(action: InteractiveFeatureAction | null): string | null {
     if (!action?.dataLayer.hoverTitle || action.kind === 'cluster-zoom') {
         return null;
